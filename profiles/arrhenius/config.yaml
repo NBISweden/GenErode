@@ -109,8 +109,8 @@ set-resources:
   - fastqc_historical_raw:runtime=480
   - fastq_modern_symbolic_links:runtime=10
   - fastqc_modern_raw:runtime=480
-  - fastp_historical:runtime=600
-  - fastp_modern:runtime=600
+  - fastp_historical:runtime=720
+  - fastp_modern:runtime=720
   - fastqc_historical_merged:runtime=480
   - fastqc_historical_unmerged:runtime=480
   - fastqc_modern_trimmed:runtime=480

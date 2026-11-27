@@ -47,12 +47,12 @@ set-threads:
 ## set-resources: map rule names to resources in general
 set-resources:
   # runtime
-  - repeatmodeler:runtime=60
-  - repeatmasker:runtime=60
-  - map_historical:runtime=30
-  - sai2bam:runtime=30
-  - map_modern:runtime=30
-  - subsample_bams:runtime=30
-  - gerp_derived_alleles:runtime=30
+  - repeatmodeler:runtime=30
+  - repeatmasker:runtime=30
+  - map_historical:runtime=20
+  - sai2bam:runtime=20
+  - map_modern:runtime=20
+  - subsample_bams:runtime=20
+  - gerp_derived_alleles:runtime=20
   # memory
   - rmdup_modern_bams:mem_mb=5400
