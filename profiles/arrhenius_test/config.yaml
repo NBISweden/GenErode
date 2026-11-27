@@ -31,7 +31,6 @@ set-threads:
   map_modern: 4
   sorted_bam_qualimap: 4
   merged_index_bam_qualimap: 4
-  rmdup_historical_bams: 4
   rmdup_modern_bams: 1
   rmdup_bam_qualimap: 4
   merged_sample_bam_qualimap: 4
@@ -40,6 +39,7 @@ set-threads:
   realigned_bam_qualimap: 4
   userprovided_bam_qualimap: 4
   rescaled_bam_qualimap: 4
+  subsample_bams: 4
   subsampled_bam_qualimap: 4
   merge_all_vcfs: 4
   align2target: 4
