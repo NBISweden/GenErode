@@ -4,10 +4,10 @@ On Arrhenius, Apptainer, tmux and screen are pre-installed
 and do not have to be loaded with module load.
 
 1) After cloning the repository, change permissions for the 
-Snakefile:
+Snakefile (located in `workflow/` since GenErode version 0.7.0):
 
 ```
-chmod 755 Snakefile
+chmod 755 workflow/Snakefile
 ```
 
 2) Install Miniconda in your home directory if you haven't 
@@ -33,15 +33,39 @@ conda env create -f environment.yml -n generode
 > it (see below). 
 
 > A `pixi.toml` file is provided in the repository so that pixi 
-> can be used as an alternative to conda. 
+> can be used as an alternative to conda. With pixi, Snakemake 
+> and the slurm plugin are installed the first time you run 
+> GenErode with `pixi run snakemake ...` (e.g. 
+> `pixi run snakemake --profile profiles/arrhenius -n`), and 
+> no environment has to be activated. 
 
-3) Adjust the configuration file `profiles/arrhenius/config.yaml` 
-according to your compute resource needs. This file specifies 
-Snakemake and apptainer parameters that are used to run the pipeline, 
-as well as compute resources for each jobs to be run 
-on Arrhenius. When you start the pipeline on the command line with 
-`--profile profiles/arrhenius` (as described below), it expects the file 
-`config.yaml` in the folder `profiles/arrhenius`. 
+3) Choose one of the slurm profiles for Arrhenius and adjust it 
+according to your compute resource needs. The following profiles 
+are available as starting points:
+
+- `profiles/arrhenius/config.yaml`: general template for 
+Arrhenius. 
+- `profiles/arrhenius_large/config.yaml`: more threads (and 
+thereby more memory) per job and longer run times than 
+`profiles/arrhenius`, e.g. for larger datasets (larger 
+genomes, more samples or higher sequencing depth). 
+- `profiles/arrhenius_small/config.yaml`: fewer threads (and 
+thereby less memory) per job and shorter run times than 
+`profiles/arrhenius`, e.g. for smaller datasets. 
+- `profiles/arrhenius_test/config.yaml`: for the small test 
+dataset (see below). 
+
+The slurm profile configuration files specify Snakemake and 
+apptainer parameters that are used to run the pipeline, as 
+well as compute resources for each job to be run on Arrhenius. 
+When you start the pipeline on the command line with e.g. 
+`--profile profiles/arrhenius` (as described below), it 
+expects the file `config.yaml` in the folder 
+`profiles/arrhenius`. 
+
+The instructions below use `profiles/arrhenius` as an example. 
+If you use one of the other profiles, replace `arrhenius` with 
+the name of the profile directory (e.g. `arrhenius_large`). 
 
 The following parameters need to be updated in 
 `profiles/arrhenius/config.yaml` before the first run: 
@@ -58,6 +82,9 @@ the containers using the parameter `apptainer-args` (e.g.
 the tools run inside the containers can access input and 
 output files. 
 
+> Note that `/tmp`, `/var/tmp` and `/dev/shm` are limited 
+> in size on Arrhenius, so `scratch/local` has to be used. 
+
 Compute resources are defined as follows in 
 `profiles/arrhenius/config.yaml`: 
 
@@ -68,15 +95,21 @@ are specified under `set-resources`.
 - Memory is calculated automatically from the number of 
 threads, with 2700 MB per thread (the amount of memory per 
 core on Arrhenius). If a job fails due to too little memory, 
-increase its number of threads under `set-threads`. 
+increase its number of threads under `set-threads`. A few 
+jobs (e.g. `rmdup_modern_bams`) have their memory set 
+explicitly with `mem_mb` under `set-resources` instead. 
+- Compute resources under `set-threads` and `set-resources` 
+are specified per rule name. Several rules have been merged 
+or renamed in GenErode version 0.7.1. Resources for rule 
+names that do not exist in the pipeline are not applied, so 
+profiles created for earlier GenErode versions have to be 
+updated according to the provided templates. 
 - If a job fails due to too little run time, increase its 
 `runtime` (in minutes) under `set-resources`. The maximum 
 run time on the Arrhenius `cpu` partition is 4320 minutes 
 (3 days). 
 - Do not set `nodes` (`-N`) unless you need a full node. 
-- Temporary files are written to `/scratch/local` (`tmpdir`), 
-as `/tmp`, `/var/tmp` and `/dev/shm` are limited in size on 
-Arrhenius.
+- Temporary files are written to `/scratch/local` (`tmpdir`). 
 
 > Note that Java tools like `Picard` can be optimized by providing a 
 > small number of threads and a large amount of memory, but this will 
@@ -88,7 +121,19 @@ Arrhenius.
 > shorter run times. The same parameters need to be updated in 
 > `profiles/arrhenius_test/config.yaml` as described above. 
 
-4) Once the setup is complete, start GenErode the following:
+4) Configure the pipeline run by preparing the metadata files 
+and editing `config/config.yaml`, as described on the 
+[GenErode wiki](https://github.com/NBISweden/GenErode/wiki/2.-Requirements-&-pipeline-configuration#configure-the-pipeline). 
+
+> Since storage allocations on Arrhenius are limited, one 
+> way to optimize storage size is to run GenErode first only 
+> including the BAM processing step. After inspecting the 
+> processed BAM files, intermediate files can be backed up 
+> elsewhere or deleted, and GenErode can be started a second 
+> time using the processed BAM files as input for variant calling 
+> and downstream analyses. 
+
+5) Once the setup is complete, start GenErode the following:
 
 - Open a tmux session (alternatively, you can use screen)
 
@@ -116,3 +161,13 @@ snakemake --profile profiles/arrhenius &> YYMMDD_main.out
 
 > Useful flags for running the pipeline: `--ri` to re-run 
 > incomplete jobs and `-k` to keep going in case a job fails. 
+
+6) Since GenErode version 0.7.1, the pipeline report is not 
+created automatically at the end of a pipeline run. After the 
+pipeline run has finished successfully, create the report 
+(`GenErode_pipeline_report.html` in the pipeline directory) 
+with:
+
+```
+snakemake --report GenErode_pipeline_report.html --cores 1
+```
