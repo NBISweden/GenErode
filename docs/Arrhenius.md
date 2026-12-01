@@ -169,5 +169,5 @@ pipeline run has finished successfully, create the report
 with:
 
 ```
-snakemake --report GenErode_pipeline_report.html --cores 1
+snakemake --report GenErode_pipeline_report.html --profile profiles/arrhenius_test --cores 1
 ```
